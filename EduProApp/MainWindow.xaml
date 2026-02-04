@@ -1,0 +1,48 @@
+﻿<Window x:Class="EduProApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Курсы EduPro" Height="600" Width="900" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel x:Name="ManagerPanel" Orientation="Horizontal" Grid.Row="0" Visibility="Visible" Margin="10">
+            <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="5"/>
+            <TextBox x:Name="TxtSearch" Width="200" Margin="5" TextChanged="FilterChanged"/>
+
+            <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="15,0,5,0"/>
+            <ComboBox x:Name="CmbSort" Width="150" Margin="5" SelectionChanged="FilterChanged">
+                <ComboBoxItem Content="Без сортировки" IsSelected="True"/>
+                <ComboBoxItem Content="По цене (возр)"/>
+                <ComboBoxItem Content="По цене (убыв)"/>
+            </ComboBox>
+            <Button Content="Заявки" Click="BtnRequests_Click" Width="100" Margin="20,5,5,5" Background="LightBlue"/>
+        </StackPanel>
+        <ListBox x:Name="ListCourses" Grid.Row="1" HorizontalContentAlignment="Stretch">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="10" 
+                            Background="{Binding RowBackground}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Image Source="{Binding ImagePath}" Width="120" Height="100" Stretch="UniformToFill"/>
+                            <StackPanel Grid.Column="1" Margin="15,0,0,0">
+                                <TextBlock Text="{Binding CourseName}" FontSize="18" FontWeight="{Binding RowFontWeight}"/>
+                                <TextBlock Text="{Binding DirectionName}" FontStyle="Italic"/>
+                                <TextBlock Text="{Binding StartDate, StringFormat='Начало: {0:dd.MM.yyyy}'}"/>
+                                <TextBlock Text="{Binding DurationHours, StringFormat='Длительность: {0} ч.'}"/>
+                                <TextBlock Text="{Binding Cost, StringFormat='{}{0:N0} руб.'}" Foreground="DarkBlue" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding FreeSeats, StringFormat='Свободных мест: {0}'}" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</Window>

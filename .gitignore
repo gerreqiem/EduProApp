@@ -1,0 +1,62 @@
+# Visual Studio временные файлы
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Папки сборки
+[Bb]in/
+[Oo]bj/
+[Rr]elease/
+[Dd]ebug/
+x64/
+x86/
+
+# Файлы базы данных SQL Server
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+
+# NuGet пакеты
+packages/
+*.nupkg
+nuget.exe
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.temp
+*.cache
+*.db
+*.sqlite
+
+# Файлы конфигурации (кроме основных)
+appsettings.*.json
+*.config.user
+connectionstrings.config
+
+# Тестовые файлы
+TestResults/
+*.trx
+*.coverage
+
+# Файлы публикации
+publish/
+*.pubxml
+*.pubxml.user
+
+# Файлы сертификатов
+*.pfx
+*.pem
+*.key
+
+# WPF временные файлы
+*.g.cs
+*.g.i.cs
+*.baml
+_UpgradeReport_Files/

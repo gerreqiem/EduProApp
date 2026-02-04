@@ -1,0 +1,14 @@
+﻿<Window x:Class="EduProApp.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Авторизация - EduPro Центр" Height="300" Width="400" WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="30" VerticalAlignment="Center">
+        <TextBlock Text="Вход в систему" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+        <TextBox x:Name="TxtLogin" Tag="Логин" Margin="0,5"/>
+        <PasswordBox x:Name="TxtPassword" Margin="0,5"/>
+
+        <Button Content="Войти" Click="BtnLogin_Click" Margin="0,15,0,5" Height="30" Background="LightBlue"/>
+        <Button Content="Войти как гость" Click="BtnGuest_Click" Background="Transparent" BorderBrush="Transparent"/>
+    </StackPanel>
+</Window>
