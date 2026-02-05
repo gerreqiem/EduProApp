@@ -1,7 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Windows;
-using System.Windows.Media;
 namespace EduProApp
 {
     public class Course
@@ -12,33 +10,57 @@ namespace EduProApp
         public int DurationHours { get; set; }
         public DateTime StartDate { get; set; }
         public decimal Cost { get; set; }
-        public double Discount { get; set; } 
+        public decimal Discount { get; set; }
         public int GroupCapacity { get; set; }
         public int FreeSeats { get; set; }
         public string ImageFileName { get; set; }
+
         public string ImagePath
         {
             get
             {
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "import", ImageFileName ?? "");
-                if (!string.IsNullOrEmpty(ImageFileName) && File.Exists(path))
+                if (string.IsNullOrEmpty(ImageFileName))
+                    return null;
+
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                string path = Path.Combine(baseDir, "import", ImageFileName);
+
+                if (File.Exists(path))
+                {
                     return path;
-                return "pack://application:,,,/Resources/placeholder.png";
+                }
+
+                return null;
             }
         }
-        public SolidColorBrush RowBackground
+        public decimal DiscountedCost => Cost * (1 - Discount / 100);
+        public string RowBackground
         {
             get
             {
-                if (Discount > 0.15)
-                    return new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFD700"));
-                if (GroupCapacity > 0 && ((double)FreeSeats / GroupCapacity) < 0.1)
-                    return new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB6C1"));
-                return Brushes.White;
+                if (Discount > 15)
+                    return "#FFD700";
+                if (GroupCapacity > 0 && FreeSeats > 0)
+                {
+                    double percentLeft = (double)FreeSeats / GroupCapacity * 100;
+                    if (percentLeft < 10)
+                        return "#FFB6C1";
+                }
+                return FreeSeats == 0 ? "#EAEAEA" : "White";
             }
         }
-        public FontWeight RowFontWeight =>
-            (StartDate - DateTime.Now).TotalDays < 7 && (StartDate - DateTime.Now).TotalDays >= 0
-            ? FontWeights.Bold : FontWeights.Normal;
+        public string RowFontWeight
+        {
+            get
+            {
+                TimeSpan timeLeft = StartDate - DateTime.Now;
+                if (timeLeft.TotalDays < 7 && timeLeft.TotalDays >= 0)
+                    return "Bold";
+
+                return "Normal";
+            }
+        }
+        public string DateDisplay => StartDate.ToString("dd.MM.yyyy");
+        public bool ShowDiscount => Discount > 0;
     }
 }

@@ -7,11 +7,9 @@
             <RowDefinition Height="60"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
-        <StackPanel x:Name="ManagerPanel" Orientation="Horizontal" Grid.Row="0" Visibility="Visible" Margin="10">
+        <StackPanel x:Name="ManagerPanel" Orientation="Horizontal" Grid.Row="0" Margin="10">
             <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="5"/>
             <TextBox x:Name="TxtSearch" Width="200" Margin="5" TextChanged="FilterChanged"/>
-
             <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="15,0,5,0"/>
             <ComboBox x:Name="CmbSort" Width="150" Margin="5" SelectionChanged="FilterChanged">
                 <ComboBoxItem Content="Без сортировки" IsSelected="True"/>
@@ -36,8 +34,16 @@
                                 <TextBlock Text="{Binding DirectionName}" FontStyle="Italic"/>
                                 <TextBlock Text="{Binding StartDate, StringFormat='Начало: {0:dd.MM.yyyy}'}"/>
                                 <TextBlock Text="{Binding DurationHours, StringFormat='Длительность: {0} ч.'}"/>
-                                <TextBlock Text="{Binding Cost, StringFormat='{}{0:N0} руб.'}" Foreground="DarkBlue" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding FreeSeats, StringFormat='Свободных мест: {0}'}" HorizontalAlignment="Right"/>
+                                <TextBlock>
+                                    <Run Text="{Binding DiscountedCost, Mode=OneWay,StringFormat='{}{0:N0} руб.'}" 
+                                         Foreground="DarkBlue" FontWeight="Bold"/>
+                                    <Run Text="{Binding Discount, StringFormat=' (скидка {0}%)'}" 
+                                         Foreground="Red" FontWeight="Bold"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Cost, StringFormat='Обычная цена: {0:N0} руб.'}" 
+                                           Foreground="Gray" FontSize="11"/>
+                                <TextBlock Text="{Binding FreeSeats, StringFormat='Свободных мест: {0}/{1}'}" 
+                                           HorizontalAlignment="Right"/>
                             </StackPanel>
                         </Grid>
                     </Border>

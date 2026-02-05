@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Windows;
 using System.Windows.Controls;
 namespace EduProApp
 {
     public partial class RequestsWindow : Window
     {
-        private string connString = @"Server=WIN-SHTGM5MQ7L1\SQLLUMPICSRU;Database=EduProCenter;Trusted_Connection=True;";
+        private string connString = @"Server=WIN-SHTGM5MQ7L1\SQLLUMPICSRU;Database=EduProCenter;Trusted_Connection=True;TrustServerCertificate=True;";
         public RequestsWindow()
         {
             InitializeComponent();
@@ -15,6 +15,8 @@ namespace EduProApp
         }
         private void LoadRequests()
         {
+            if (GridRequests == null || TxtSearch == null || CmbStatus == null)
+                return;
             try
             {
                 using (SqlConnection conn = new SqlConnection(connString))
@@ -27,12 +29,19 @@ namespace EduProApp
                                    JOIN Users u ON r.ClientID = u.UserID
                                    WHERE 1=1";
                     if (!string.IsNullOrWhiteSpace(TxtSearch.Text))
-                        sql += " AND (u.FIO LIKE @search OR CAST(r.RequestID AS VARCHAR) LIKE @search)";
+                    {
+                        sql += " AND u.FIO LIKE @search";
+                    }
                     if (CmbStatus.SelectedItem is ComboBoxItem item && item.Content.ToString() != "Все")
-                        sql += $" AND r.Status = '{item.Content}'";
-                    sql += " ORDER BY r.RequestDate DESC"; 
+                    {
+                        sql += " AND r.Status = @status";
+                    }
+                    sql += " ORDER BY r.RequestDate DESC";
                     SqlCommand cmd = new SqlCommand(sql, conn);
-                    cmd.Parameters.AddWithValue("@search", "%" + TxtSearch.Text + "%");
+                    if (sql.Contains("@search"))
+                        cmd.Parameters.AddWithValue("@search", "%" + TxtSearch.Text + "%");
+                    if (sql.Contains("@status"))
+                        cmd.Parameters.AddWithValue("@status", ((ComboBoxItem)CmbStatus.SelectedItem).Content.ToString());
                     SqlDataAdapter adp = new SqlDataAdapter(cmd);
                     DataTable dt = new DataTable();
                     adp.Fill(dt);
@@ -41,7 +50,7 @@ namespace EduProApp
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Критическая ошибка при загрузке данных: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                Console.WriteLine("Ошибка загрузки: " + ex.Message);
             }
         }
         private void ChangeStatus(int reqId, string status)
@@ -51,46 +60,74 @@ namespace EduProApp
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
                     conn.Open();
-                    if (status == "Подтверждена")
+                    SqlCommand getInfoCmd = new SqlCommand(
+                        @"SELECT r.SeatCount, c.FreeSeats, c.CourseID, r.Status 
+                          FROM Requests r 
+                          JOIN Courses c ON r.CourseID = c.CourseID 
+                          WHERE r.RequestID = @id", conn);
+                    getInfoCmd.Parameters.AddWithValue("@id", reqId);
+                    int seatCount = 0, freeSeats = 0, courseId = 0;
+                    string currentStatus = "";
+                    using (SqlDataReader dr = getInfoCmd.ExecuteReader())
                     {
-                        SqlCommand check = new SqlCommand(
-                            "SELECT c.FreeSeats, c.CourseID FROM Requests r JOIN Courses c ON r.CourseID = c.CourseID WHERE r.RequestID = @id", conn);
-                        check.Parameters.AddWithValue("@id", reqId);
-                        using (SqlDataReader dr = check.ExecuteReader())
+                        if (dr.Read())
                         {
-                            if (dr.Read())
-                            {
-                                int seats = (int)dr["FreeSeats"];
-                                int cId = (int)dr["CourseID"];
-                                if (seats <= 0)
-                                {
-                                    MessageBox.Show("Невозможно подтвердить: нет свободных мест!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
-                                    return;
-                                }
-                                dr.Close();
-                                new SqlCommand($"UPDATE Courses SET FreeSeats = FreeSeats - 1 WHERE CourseID = {cId}", conn).ExecuteNonQuery();
-                            }
+                            seatCount = (int)dr["SeatCount"];
+                            freeSeats = (int)dr["FreeSeats"];
+                            courseId = (int)dr["CourseID"];
+                            currentStatus = dr["Status"].ToString();
                         }
                     }
-                    SqlCommand cmd = new SqlCommand("UPDATE Requests SET Status = @st WHERE RequestID = @id", conn);
-                    cmd.Parameters.AddWithValue("@st", status);
-                    cmd.Parameters.AddWithValue("@id", reqId);
-                    cmd.ExecuteNonQuery();
-                    LoadRequests(); 
+                    if (status == "Подтверждена" && currentStatus != "Подтверждена")
+                    {
+                        if (freeSeats < seatCount)
+                        {
+                            MessageBox.Show($"Мест нет! Нужно: {seatCount}, есть: {freeSeats}");
+                            return;
+                        }
+                        UpdateSeats(conn, courseId, -seatCount); 
+                    }
+                    else if (status == "Отменена" && currentStatus == "Подтверждена")
+                    {
+                        UpdateSeats(conn, courseId, seatCount); 
+                    }
+                    SqlCommand updateStatusCmd = new SqlCommand("UPDATE Requests SET Status = @st WHERE RequestID = @id", conn);
+                    updateStatusCmd.Parameters.AddWithValue("@st", status);
+                    updateStatusCmd.Parameters.AddWithValue("@id", reqId);
+                    updateStatusCmd.ExecuteNonQuery();
+                    LoadRequests();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка при изменении статуса: " + ex.Message);
+                MessageBox.Show("Ошибка: " + ex.Message);
             }
         }
-        private void Filter_Changed(object sender, EventArgs e) => LoadRequests();
+        private void UpdateSeats(SqlConnection conn, int courseId, int amount)
+        {
+            SqlCommand cmd = new SqlCommand("UPDATE Courses SET FreeSeats = FreeSeats + @amt WHERE CourseID = @cid", conn);
+            cmd.Parameters.AddWithValue("@amt", amount);
+            cmd.Parameters.AddWithValue("@cid", courseId);
+            cmd.ExecuteNonQuery();
+        }
+        private void Filter_Changed(object sender, EventArgs e)
+        {
+            LoadRequests();
+        }
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
             new MainWindow(true).Show();
             this.Close();
         }
-        private void BtnConfirm_Click(object sender, RoutedEventArgs e) => ChangeStatus(Convert.ToInt32((sender as Button).Tag), "Подтверждена");
-        private void BtnCancel_Click(object sender, RoutedEventArgs e) => ChangeStatus(Convert.ToInt32((sender as Button).Tag), "Отменена");
+        private void BtnConfirm_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag != null)
+                ChangeStatus(Convert.ToInt32(btn.Tag), "Подтверждена");
+        }
+        private void BtnCancel_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag != null)
+                ChangeStatus(Convert.ToInt32(btn.Tag), "Отменена");
+        }
     }
 }
