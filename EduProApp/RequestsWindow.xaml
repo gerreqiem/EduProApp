@@ -7,6 +7,7 @@
             <RowDefinition Height="50"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+
         <StackPanel Orientation="Horizontal" Grid.Row="0">
             <TextBox x:Name="TxtSearch" Width="200" Margin="5" TextChanged="Filter_Changed"/>
             <ComboBox x:Name="CmbStatus" Width="150" Margin="5" SelectionChanged="Filter_Changed">
@@ -15,8 +16,10 @@
                 <ComboBoxItem Content="Подтверждена"/>
                 <ComboBoxItem Content="Отменена"/>
             </ComboBox>
-            <Button Content="Назад" Click="BtnBack_Click" Margin="10,5" Width="80"/>
+            <Button Content="Новая заявка" Click="BtnNewRequest_Click" Margin="5" Width="100" Background="LightBlue"/>
+            <Button Content="Назад" Click="BtnBack_Click" Margin="5" Width="80"/>
         </StackPanel>
+
         <DataGrid x:Name="GridRequests" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="№" Binding="{Binding RequestID}" Width="40"/>
